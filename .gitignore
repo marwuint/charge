@@ -1,0 +1,19 @@
+.DS_Store
+.idea/
+.vscode/
+.history/
+
+# Binaries
+*.exe
+*.dll
+
+vendor/
+
+# Docker-compose override
+docker-compose.*.yml
+
+# Config files
+.env
+.env.local
+
+*.local.*
