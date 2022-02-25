@@ -1,22 +1,37 @@
 package main
 
 import (
+	"github.com/kamva/mgm/v3"
+	"github.com/marwuint/charge/route"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	"net/http"
 	"os"
+	"time"
 )
 
+func init() {
+	// connect to mongo
+	err := mgm.SetDefaultConfig(
+		nil,
+		os.Getenv("DB_NAME"),
+		options.Client().ApplyURI(os.Getenv("DB_URI")),
+	)
+	if err != nil {
+		panic(err)
+	}
+}
+
 func main() {
+
 	port := ":" + os.Getenv("PORT")
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("FOOB"))
-	})
-
 	s := &http.Server{
-		Addr: port,
+		Addr:         port,
+		Handler:      route.GetRouter(),
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
 	}
 
 	println("Server listening on port " + port)
 	s.ListenAndServe()
-
 }
