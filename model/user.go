@@ -46,7 +46,7 @@ func UpdateUserName(id string, userName string) error {
 }
 
 func CreateUser(userData map[string]interface{}) (string, error) {
-	newUser := &User{
+	newUser := User{
 		Name: userData["name"].(string),
 	}
 	res, err := mgm.Coll(&User{}).InsertOne(mgm.Ctx(), newUser)
