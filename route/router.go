@@ -27,6 +27,16 @@ func init() {
 			user.PUT("/:id", v1.UpdateUser)
 			user.DELETE("/:id", v1.DeleteUser)
 		}
+		charger := apiv1.Group("/charger")
+		{
+			charger.POST("/", v1.AddCharger)
+			charger.POST("/:id", v1.AddConnector)
+			charger.GET("/", v1.GetChargers)
+			charger.GET("/:id", v1.GetCharger)
+			charger.GET("/:id/:connector", v1.GetConnector)
+			charger.DELETE("/:id", v1.RemoveCharger)
+			charger.DELETE("/:id/:connector", v1.RemoveConnector)
+		}
 	}
 }
 

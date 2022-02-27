@@ -2,7 +2,6 @@ package main
 
 import (
 	"github.com/kamva/mgm/v3"
-	"github.com/marwuint/charge/model"
 	"github.com/marwuint/charge/route"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"net/http"
@@ -20,15 +19,23 @@ func init() {
 	if err != nil {
 		panic(err)
 	}
-	id, err := model.CreateCharger("testId1231")
-	if err != nil {
-		println(err.Error())
-	}
-	err = model.DeleteCharger(id)
-	if err != nil {
-		println(err.Error())
-	}
-	println(id)
+	// new map
+	//charger := map[string]interface{}{
+	//	"name": "test",
+	//	"connectors": []model.Connector{{
+	//		ID:    132,
+	//		State: false,
+	//	}},
+	//}
+	//id, err := model.CreateCharger(charger)
+	//if err != nil {
+	//	println(err.Error())
+	//}
+	//err = model.DeleteCharger(id)
+	//if err != nil {
+	//	println(err.Error())
+	//}
+	//println(id)
 }
 
 func main() {
@@ -41,7 +48,6 @@ func main() {
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
 	}
-
 	println("Server listening on port " + port)
-	s.ListenAndServe()
+	_ = s.ListenAndServe()
 }

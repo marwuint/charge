@@ -3,7 +3,7 @@ Create a backend that will allow users to reserve connectors on charge points. T
 
 
 
-Entities and relations: A user should have an ID and a name. A charge point must have an unique ID (with max 20 characters!) and a list of connectors. A connector must have an ID (starts with 1!) and can be in two states: Available and Reserved. If a connector is available, it can be reserved. If it is already reserved, respond accordingly.
+Entities and relations: A user should have an ID and a name. A charge point must have a unique ID (with max 20 characters!) and a list of connectors. A connector must have an ID (starts with 1!) and can be in two states: Available and Reserved. If a connector is available, it can be reserved. If it is already reserved, respond accordingly.
 
 You must:
 

@@ -2,6 +2,7 @@ package model
 
 import (
 	"github.com/kamva/mgm/v3"
+	"github.com/pkg/errors"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
@@ -36,13 +37,22 @@ func GetUsers() ([]*User, error) {
 }
 
 func UpdateUserName(id string, userName string) error {
-	_, err := mgm.Coll(&User{}).UpdateByID(
+	objectId, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		return err
+	}
+	res, err := mgm.Coll(&User{}).UpdateByID(
 		mgm.Ctx(),
-		id,
-		bson.M{
-			"$set": bson.M{"name": userName},
-		})
-	return err
+		objectId,
+		bson.M{"$set": bson.M{"name": userName}},
+	)
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return errors.New("User not found")
+	}
+	return nil
 }
 
 func CreateUser(userData map[string]interface{}) (string, error) {
@@ -58,6 +68,7 @@ func CreateUser(userData map[string]interface{}) (string, error) {
 }
 
 func DeleteUser(id string) error {
-	_, err := mgm.Coll(&User{}).DeleteOne(mgm.Ctx(), bson.M{"_id": id})
+	objectId, err := primitive.ObjectIDFromHex(id)
+	_, err = mgm.Coll(&User{}).DeleteOne(mgm.Ctx(), bson.M{"_id": objectId})
 	return err
 }

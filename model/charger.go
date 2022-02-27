@@ -28,23 +28,37 @@ func GetCharger(id string) (*Charger, error) {
 	return charger, err
 }
 
-func GetChargers() ([]Charger, error) {
-	var chargers []Charger
+func GetChargers() ([]*Charger, error) {
+	var chargers []*Charger
 	c, err := mgm.Coll(&Charger{}).Find(mgm.Ctx(), bson.M{})
 	err = c.All(mgm.Ctx(), &chargers)
 	return chargers, err
 }
 
-func AddConnector(chargerId string) error {
+func AddConnector(chargerId string) (*Charger, int, error) {
 	charger, err := GetCharger(chargerId)
 	if err != nil {
-		return err
+		return nil, 0, err
 	}
-	charger.Connectors = append(charger.Connectors, Connector{
-		ID:    (map[bool]int{true: 1, false: charger.Connectors[len(charger.Connectors)-1].ID + 1})[len(charger.Connectors) == 0],
+	connectorId := (map[bool]int{true: 1, false: charger.Connectors[len(charger.Connectors)-1].ID + 1})[len(charger.Connectors) == 0]
+	connector := Connector{
+		ID:    connectorId,
 		State: true,
-	})
-	return mgm.Coll(&Charger{}).Update(charger)
+	}
+	println(connectorId)
+	_, err = mgm.Coll(&Charger{}).UpdateOne(
+		mgm.Ctx(),
+		bson.M{"_id": charger.ID},
+		bson.D{
+			{"$push", bson.D{
+				{"connectors", connector},
+			}},
+		},
+	)
+	if err != nil {
+		return nil, 0, err
+	}
+	return charger, connectorId, nil
 }
 
 func DeleteConnector(chargerId string, connectorId int) error {
@@ -56,6 +70,7 @@ func DeleteConnector(chargerId string, connectorId int) error {
 	if err != nil {
 		return err
 	}
+	println(res.ModifiedCount)
 	if res.ModifiedCount == 0 {
 		return errors.New("connector not found")
 	}
@@ -66,13 +81,15 @@ func DeleteConnector(chargerId string, connectorId int) error {
 	return err
 }
 
-func CreateCharger(id string) (string, error) {
+func CreateCharger(data map[string]interface{}) (string, error) {
+	var id = data["id"].(string)
 	if len(id) > 20 {
 		return "", errors.New("ID must be less than 20 characters")
 	}
 
 	ch := Charger{
-		ID: id,
+		ID:         id,
+		Connectors: data["connectors"].([]Connector),
 	}
 
 	res, err := mgm.Coll(&Charger{}).InsertOne(mgm.Ctx(), ch)

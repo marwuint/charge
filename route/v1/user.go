@@ -42,8 +42,6 @@ type createUserBody struct {
 	Name string `json:"name" binding:"required"`
 }
 
-// Create
-// receives a user in a body, calls a service to create it
 func AddUser(g *gin.Context) {
 	var body createUserBody
 	if err := g.Bind(&body); err != nil {
