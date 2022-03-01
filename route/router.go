@@ -37,6 +37,13 @@ func init() {
 			charger.DELETE("/:id", v1.RemoveCharger)
 			charger.DELETE("/:id/:connector", v1.RemoveConnector)
 		}
+		reservation := apiv1.Group("/reservation")
+		{
+			reservation.POST("/", v1.AddReservation)
+			reservation.GET("/", v1.GetReservations)
+			reservation.GET("/:userId", v1.GetUsersReservations)
+			reservation.DELETE("/:id", v1.CancelReservation)
+		}
 	}
 }
 

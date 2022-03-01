@@ -19,23 +19,6 @@ func init() {
 	if err != nil {
 		panic(err)
 	}
-	// new map
-	//charger := map[string]interface{}{
-	//	"name": "test",
-	//	"connectors": []model.Connector{{
-	//		ID:    132,
-	//		State: false,
-	//	}},
-	//}
-	//id, err := model.CreateCharger(charger)
-	//if err != nil {
-	//	println(err.Error())
-	//}
-	//err = model.DeleteCharger(id)
-	//if err != nil {
-	//	println(err.Error())
-	//}
-	//println(id)
 }
 
 func main() {

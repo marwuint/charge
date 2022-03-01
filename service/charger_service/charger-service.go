@@ -6,7 +6,7 @@ import (
 )
 
 type Charger struct {
-	Id         string
+	Id         string `json:"id" binding:"required,max=20"`
 	Connectors []model.Connector
 }
 
@@ -38,21 +38,17 @@ func (c Charger) GetAll() ([]*model.Charger, error) {
 	return chargers, nil
 }
 
-func (c Charger) GetConnector(connector string) (*model.Connector, error) {
-	ch, err := model.GetCharger(c.Id)
+func (c Charger) GetConnector(connectorId string) (*model.Connector, error) {
+	var connectorIdNum int
+	var err error
+	if connectorIdNum, err = strconv.Atoi(connectorId); err != nil {
+		return nil, err
+	}
+	connector, err := model.GetConnector(c.Id, connectorIdNum)
 	if err != nil {
 		return nil, err
 	}
-	var connectorId int
-	if connectorId, err = strconv.Atoi(connector); err != nil {
-		return nil, err
-	}
-	for _, connector := range ch.Connectors {
-		if connector.ID == connectorId {
-			return &connector, nil
-		}
-	}
-	return nil, nil
+	return connector, nil
 }
 
 func (c Charger) Delete() error {

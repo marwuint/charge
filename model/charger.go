@@ -18,8 +18,17 @@ type Connector struct {
 	State bool `json:"state"`
 }
 
-func (c *Charger) GetConnectors() []Connector {
-	return c.Connectors
+func GetConnector(chargerID string, connectorID int) (*Connector, error) {
+	ch, err := GetCharger(chargerID)
+	if err != nil {
+		return nil, err
+	}
+	for _, connector := range ch.Connectors {
+		if connector.ID == connectorID {
+			return &connector, nil
+		}
+	}
+	return nil, errors.New("connector not found")
 }
 
 func GetCharger(id string) (*Charger, error) {
@@ -35,8 +44,8 @@ func GetChargers() ([]*Charger, error) {
 	return chargers, err
 }
 
-func AddConnector(chargerId string) (*Charger, int, error) {
-	charger, err := GetCharger(chargerId)
+func AddConnector(chargerID string) (*Charger, int, error) {
+	charger, err := GetCharger(chargerID)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -45,7 +54,6 @@ func AddConnector(chargerId string) (*Charger, int, error) {
 		ID:    connectorId,
 		State: true,
 	}
-	println(connectorId)
 	_, err = mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
 		bson.M{"_id": charger.ID},
@@ -61,11 +69,31 @@ func AddConnector(chargerId string) (*Charger, int, error) {
 	return charger, connectorId, nil
 }
 
-func DeleteConnector(chargerId string, connectorId int) error {
+func UpdateConnector(chargerID string, connectorID int, state bool) (*Charger, error) {
+	charger, err := GetCharger(chargerID)
+	println(charger.ID)
+	if err != nil {
+		return nil, err
+	}
 	res, err := mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
-		bson.M{"_id": chargerId, "connectors.id": connectorId},
-		bson.M{"$pull": bson.M{"connectors": bson.M{"id": connectorId}}},
+		bson.M{"_id": charger.ID, "connectors.id": connectorID},
+		bson.D{
+			{"$set", bson.D{{"connectors.$.state", state}}},
+		},
+	)
+	println(res.ModifiedCount)
+	if err != nil {
+		return nil, err
+	}
+	return charger, nil
+}
+
+func DeleteConnector(chargerID string, connectorID int) error {
+	res, err := mgm.Coll(&Charger{}).UpdateOne(
+		mgm.Ctx(),
+		bson.M{"_id": chargerID, "connectors.id": connectorID},
+		bson.M{"$pull": bson.M{"connectors": bson.M{"id": connectorID}}},
 	)
 	if err != nil {
 		return err
@@ -76,7 +104,7 @@ func DeleteConnector(chargerId string, connectorId int) error {
 	}
 	_, err = mgm.Coll(&Reservation{}).DeleteMany(
 		mgm.Ctx(),
-		bson.M{"charger_id": chargerId, "connector_id": connectorId},
+		bson.M{"charger_id": chargerID, "connector_id": connectorID},
 	)
 	return err
 }

@@ -41,7 +41,7 @@ func GetConnector(g *gin.Context) {
 
 func AddCharger(g *gin.Context) {
 	charger := charger_service.Charger{}
-	err := g.BindJSON(&charger)
+	err := g.ShouldBind(&charger)
 	if err != nil {
 		g.JSON(400, gin.H{"message": err.Error()})
 		return
