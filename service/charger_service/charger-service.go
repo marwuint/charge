@@ -13,7 +13,7 @@ type Charger struct {
 func (c Charger) Add() (string, error) {
 	newCharger := map[string]interface{}{
 		"id":         c.Id,
-		"connectors": c.Connectors,
+		"connectors": []model.Connector{},
 	}
 	return model.CreateCharger(newCharger)
 }

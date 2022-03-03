@@ -15,7 +15,7 @@ type Charger struct {
 
 type Connector struct {
 	ID    int  `json:"id"`
-	State bool `json:"state"`
+	State bool `json:"state"` // F available, T reserved
 }
 
 func GetConnector(chargerID string, connectorID int) (*Connector, error) {
@@ -49,10 +49,13 @@ func AddConnector(chargerID string) (*Charger, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	connectorId := (map[bool]int{true: 1, false: charger.Connectors[len(charger.Connectors)-1].ID + 1})[len(charger.Connectors) == 0]
+	var connectorID int = 1
+	if len(charger.Connectors) > 0 {
+		connectorID = charger.Connectors[len(charger.Connectors)-1].ID + 1
+	}
 	connector := Connector{
-		ID:    connectorId,
-		State: true,
+		ID:    connectorID,
+		State: false,
 	}
 	_, err = mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
@@ -66,7 +69,7 @@ func AddConnector(chargerID string) (*Charger, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	return charger, connectorId, nil
+	return charger, connectorID, nil
 }
 
 func UpdateConnector(chargerID string, connectorID int, state bool) (*Charger, error) {
@@ -115,10 +118,7 @@ func CreateCharger(data map[string]interface{}) (string, error) {
 		return "", errors.New("ID must be less than 20 characters")
 	}
 
-	ch := Charger{
-		ID:         id,
-		Connectors: data["connectors"].([]Connector),
-	}
+	ch := Charger{ID: id, Connectors: []Connector{}}
 
 	res, err := mgm.Coll(&Charger{}).InsertOne(mgm.Ctx(), ch)
 
