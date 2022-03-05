@@ -18,7 +18,7 @@ func (r Reservation) Add() error {
 		return err
 	}
 	if connector.State == true {
-		return errors.New("connector is already reserved")
+		return errors.New("already reserved")
 	}
 	newReservation := map[string]interface{}{
 		"user_id":      r.UserId,

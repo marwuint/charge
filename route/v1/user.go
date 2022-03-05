@@ -3,14 +3,11 @@ package v1
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/marwuint/charge/service/user_service"
+	"github.com/marwuint/charge/shared/e"
 )
 
 func GetUser(g *gin.Context) {
 	id := g.Param("id")
-	if id == "" {
-		g.JSON(400, gin.H{"message": "id is required"})
-		return
-	}
 
 	user, err := user_service.User{Id: id}.Get()
 	if err != nil {
@@ -18,18 +15,16 @@ func GetUser(g *gin.Context) {
 		return
 	}
 	if user == nil {
-		g.JSON(404, gin.H{"message": "user not found"})
+		g.JSON(e.NOT_FOUND, gin.H{"message": e.NOT_FOUND_MSG})
 		return
 	}
 	g.JSON(200, user)
 }
 
 func GetUsers(g *gin.Context) {
-
 	users, err := user_service.User{}.GetAll()
 
 	if err != nil {
-		println(err.Error())
 		g.JSON(500, gin.H{"error": err.Error()})
 		return
 	}
@@ -44,7 +39,7 @@ type createUserBody struct {
 
 func AddUser(g *gin.Context) {
 	var body createUserBody
-	if err := g.Bind(&body); err != nil {
+	if err := g.ShouldBind(&body); err != nil {
 		g.JSON(400, gin.H{"error": err.Error()})
 		return
 	}
@@ -67,10 +62,7 @@ type UpdateUserBody struct {
 func UpdateUser(g *gin.Context) {
 	var body UpdateUserBody
 	var id = g.Param("id")
-	if id == "" {
-		g.JSON(400, gin.H{"error": "id is required"})
-		return
-	} else if err := g.BindJSON(&body); err != nil {
+	if err := g.BindJSON(&body); err != nil {
 		g.JSON(400, gin.H{"error": err.Error()})
 		return
 	}
@@ -84,16 +76,11 @@ func UpdateUser(g *gin.Context) {
 		g.JSON(500, gin.H{"error": err.Error()})
 		return
 	}
-
 	g.JSON(200, gin.H{"id": id})
 }
 
 func DeleteUser(g *gin.Context) {
 	id := g.Param("id")
-	if id == "" {
-		g.JSON(400, gin.H{"error": "id is required"})
-		return
-	}
 
 	err := user_service.User{Id: id}.Delete()
 

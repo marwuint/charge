@@ -3,17 +3,19 @@ package v1
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/marwuint/charge/service/charger_service"
+	"github.com/marwuint/charge/shared/e"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 func GetCharger(g *gin.Context) {
 	id := g.Param("id")
-	if id == "" {
-		g.JSON(400, gin.H{"message": "id is required"})
-		return
-	}
 	charger, err := charger_service.Charger{Id: id}.Get()
 	if err != nil {
-		g.JSON(500, gin.H{"message": err.Error()})
+		if err == mongo.ErrNoDocuments {
+			g.JSON(e.NOT_FOUND, gin.H{"message": e.NOT_FOUND_MSG})
+			return
+		}
+		g.JSON(500, err)
 		return
 	}
 	g.JSON(200, charger)
@@ -33,6 +35,10 @@ func GetConnector(g *gin.Context) {
 	cId := g.Param("connector")
 	connector, err := charger_service.Charger{Id: id}.GetConnector(cId)
 	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			g.JSON(e.NOT_FOUND, gin.H{"message": e.NOT_FOUND_MSG})
+			return
+		}
 		g.JSON(500, gin.H{"message": err.Error()})
 		return
 	}
@@ -48,6 +54,10 @@ func AddCharger(g *gin.Context) {
 	}
 	_, err = charger.Add()
 	if err != nil {
+		if mongo.IsDuplicateKeyError(err) {
+			g.JSON(e.ALREADY_EXISTS, gin.H{"message": e.ALREADY_EXISTS_MSG})
+			return
+		}
 		g.JSON(500, gin.H{"message": err.Error()})
 		return
 	}
@@ -62,6 +72,10 @@ func AddConnector(g *gin.Context) {
 	}
 	charger, connectorId, err := charger_service.Charger{Id: id}.AddConnector()
 	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			g.JSON(e.NOT_FOUND, gin.H{"message": e.NOT_FOUND_MSG})
+			return
+		}
 		g.JSON(500, gin.H{"message": err.Error()})
 		return
 	}
