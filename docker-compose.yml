@@ -1,0 +1,33 @@
+version: '3.8'
+volumes:
+  data:
+    driver: local
+  cache:
+    driver: local
+networks:
+  dev:
+    driver: bridge
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    env_file:
+      - .env
+    ports:
+      - '${PORT}:${PORT}'
+    restart: on-failure
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  db:
+    container_name: mongodb
+    image: mongo:latest
+    environment:
+      MONGO_INITDB_DATABASE: ${DB_NAME}
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - data:/data/db

@@ -1,0 +1,107 @@
+swagger: "2.0"
+info:
+  description: "Something something"
+  version: "1.0.0"
+  title: "GL Charge api"
+  license:
+    name: "MIT"
+    url: "https://opensource.org/licenses/MIT"
+host: "localhost:8080"
+basePath: "/api/v1"
+tags:
+- name: 'user'
+  description: 'User related operations'
+- name: 'charger'
+  description: 'Charging stations related operations'
+- name: 'reservation'
+  description: 'Create and cancel reservations'
+paths:
+  /user:
+    get:
+      tags:
+      - user
+      summary: "Gets all users"
+      description: ""
+      operationId: "getUsers"
+      produces:
+      - application/json
+      responses:
+        200:
+          description: "successful operation"
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/User'
+    post:
+      tags:
+      - user
+      summary: "Creates a new user"
+      description: ""
+      operationId: "createUser"
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      parameters:
+        - in: body
+          name: body
+          description: "Contains user data (user name)"
+          required: true
+          schema:
+            $ref: '#/definitions/NewUserBody'
+      responses:
+        201:
+          description: "created"
+          # responds with users id
+          schema:
+            $ref: '#/definitions/User'
+
+
+definitions:
+  User:
+    type: object
+    properties:
+      id: # mongo user id
+        type: string
+        format: objectid
+      name:
+        type: string
+  Charger:
+    type: object
+    properties:
+      id:
+        type: string
+        format: string
+      connectors: # array of connectors
+        type: array
+        items:
+          $ref: '#/definitions/Connector'
+  Connector:
+    type: object
+    properties:
+      id:
+        type: number
+        format: int32
+      state:
+        type: boolean
+        format: boolean
+  Reservation:
+    type: object
+    properties:
+      id:
+        type: string
+        format: objectid
+      userId:
+        type: string
+        format: objectid
+      chargerId:
+        type: string
+        format: string
+      connectorId:
+        type: number
+        format: int32
+  NewUserBody:
+    type: object
+    properties:
+      name:
+        type: string

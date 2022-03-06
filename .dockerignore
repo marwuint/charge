@@ -1,0 +1,12 @@
+.env
+
+# Git repo
+.git
+.gitignore
+
+# IDEs/Editors
+.idea
+.vscode
+.history
+*.sublime-project
+*.sublime-workspace
