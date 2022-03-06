@@ -1,0 +1,82 @@
+### Create a new user
+POST localhost:8080/api/v1/user/
+Content-Type: application/json
+
+{
+  "name": "someone"
+}
+### Retrieve all users
+GET localhost:8080/api/v1/user
+
+
+### Retrieve a user
+GET localhost:8080/api/v1/user/6224e8193da17402485f6b73
+Accept: application/json
+
+### Rename
+PUT localhost:8080/api/v1/user/6224e8193da17402485f6b73
+Content-Type: application/json
+
+{
+  "name": "wg"
+}
+
+
+### Delete a user
+DELETE localhost:8080/api/v1/user/6224e8193da17402485f6b73
+
+//------------------------------------------------------------------------------//
+### Add a charger
+POST localhost:8080/api/v1/charger/
+Content-Type: application/json
+
+{
+  "id": "sdgfh8-9g3"
+}
+
+### add a connector
+POST localhost:8080/api/v1/charger/dasgi7f3q89/
+
+### get chargers
+GET localhost:8080/api/v1/charger
+
+### get charger
+GET localhost:8080/api/v1/charger/sdgfh8-9g3
+
+### get invalid charger
+GET localhost:8080/api/v1/charger/bivqwgiussd90q
+
+### get connector
+GET localhost:8080/api/v1/charger/952/3
+
+### get invalid connector
+GET localhost:8080/api/v1/charger/14145/999
+
+### get invalid connector & charger
+GET localhost:8080/api/v1/charger/bivqwgiussd90q/999
+
+### delete charger
+DELETE localhost:8080/api/v1/charger/sdgfh8-9g3
+
+### delete connector
+DELETE localhost:8080/api/v1/charger/14145/3
+
+### get all reservations
+GET localhost:8080/api/v1/reservation
+
+### add reservation
+POST localhost:8080/api/v1/reservation/
+Content-Type: application/json
+
+{
+ "user_id": "6224e80e3da17402485f6b71",
+ "charger_id": "dasgi7f3q89",
+ "connector_id": 3
+}
+
+### cancel reservation
+DELETE localhost:8080/api/v1/reservation/6224eaffe21bd863047ba2bc
+
+<> 2022-03-06T181049.200.json
+
+
