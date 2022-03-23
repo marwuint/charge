@@ -1,4 +1,4 @@
-package model
+package models
 
 import (
 	"errors"
@@ -9,12 +9,12 @@ import (
 type Charger struct {
 	mgm.Model      `bson:",omitempty"`
 	mgm.DateFields `bson:",inline"`
-	ID             string      `json:"_id" bson:"_id"`
+	Id             string      `json:"id" binding:"required,max=20" bson:"_id"`
 	Connectors     []Connector `json:"connectors" bson:"connectors"`
 }
 
 type Connector struct {
-	ID    int  `json:"id"`
+	Id    int  `json:"id"`
 	State bool `json:"state"` // F available, T reserved
 }
 
@@ -24,7 +24,7 @@ func GetConnector(chargerID string, connectorID int) (*Connector, error) {
 		return nil, err
 	}
 	for _, connector := range ch.Connectors {
-		if connector.ID == connectorID {
+		if connector.Id == connectorID {
 			return &connector, nil
 		}
 	}
@@ -44,22 +44,22 @@ func GetChargers() ([]*Charger, error) {
 	return chargers, err
 }
 
-func AddConnector(chargerID string) (*Charger, int, error) {
-	charger, err := GetCharger(chargerID)
+func AddConnector(chargerId string) (*Charger, int, error) {
+	charger, err := GetCharger(chargerId)
 	if err != nil {
 		return nil, 0, err
 	}
 	var connectorID int = 1
 	if len(charger.Connectors) > 0 {
-		connectorID = charger.Connectors[len(charger.Connectors)-1].ID + 1
+		connectorID = charger.Connectors[len(charger.Connectors)-1].Id + 1
 	}
 	connector := Connector{
-		ID:    connectorID,
+		Id:    connectorID,
 		State: false,
 	}
 	_, err = mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
-		bson.M{"_id": charger.ID},
+		bson.M{"_id": charger.Id},
 		bson.D{
 			{"$push", bson.D{
 				{"connectors", connector},
@@ -72,42 +72,42 @@ func AddConnector(chargerID string) (*Charger, int, error) {
 	return charger, connectorID, nil
 }
 
-func UpdateConnector(chargerID string, connectorID int, state bool) (*Charger, error) {
-	charger, err := GetCharger(chargerID)
-	println(charger.ID)
+func UpdateConnector(chargerId string, connectorId int, state bool) (*Charger, error) {
+	charger, err := GetCharger(chargerId)
+
 	if err != nil {
 		return nil, err
 	}
-	res, err := mgm.Coll(&Charger{}).UpdateOne(
+	_, err = mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
-		bson.M{"_id": charger.ID, "connectors.id": connectorID},
+		bson.M{"_id": charger.Id, "connectors.id": connectorId},
 		bson.D{
 			{"$set", bson.D{{"connectors.$.state", state}}},
 		},
 	)
-	println(res.ModifiedCount)
+
 	if err != nil {
 		return nil, err
 	}
 	return charger, nil
 }
 
-func DeleteConnector(chargerID string, connectorID int) error {
+func DeleteConnector(chargerId string, connectorId int) error {
 	res, err := mgm.Coll(&Charger{}).UpdateOne(
 		mgm.Ctx(),
-		bson.M{"_id": chargerID, "connectors.id": connectorID},
-		bson.M{"$pull": bson.M{"connectors": bson.M{"id": connectorID}}},
+		bson.M{"_id": chargerId, "connectors.id": connectorId},
+		bson.M{"$pull": bson.M{"connectors": bson.M{"id": connectorId}}},
 	)
 	if err != nil {
 		return err
 	}
-	println(res.ModifiedCount)
+
 	if res.ModifiedCount == 0 {
 		return errors.New("connector not found")
 	}
 	_, err = mgm.Coll(&Reservation{}).DeleteMany(
 		mgm.Ctx(),
-		bson.M{"charger_id": chargerID, "connector_id": connectorID},
+		bson.M{"charger_id": chargerId, "connector_id": connectorId},
 	)
 	return err
 }
@@ -115,10 +115,10 @@ func DeleteConnector(chargerID string, connectorID int) error {
 func CreateCharger(data map[string]interface{}) (string, error) {
 	var id = data["id"].(string)
 	if len(id) > 20 {
-		return "", errors.New("ID must be less than 20 characters")
+		return "", errors.New("IdID must be less than 20 characters")
 	}
 
-	ch := Charger{ID: id, Connectors: []Connector{}}
+	ch := Charger{Id: id, Connectors: []Connector{}}
 
 	res, err := mgm.Coll(&Charger{}).InsertOne(mgm.Ctx(), ch)
 

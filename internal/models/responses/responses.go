@@ -1,4 +1,4 @@
-package e
+package responses
 
 const (
 	NOT_FOUND               = 400
@@ -9,4 +9,6 @@ const (
 	ALREADY_RESERVED_MSG    = "resource already reserved"
 	ALREADY_EXISTS          = 409
 	ALREADY_EXISTS_MSG      = "resource already exists"
+
+	SERVER_ERROR = 500
 )

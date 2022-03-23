@@ -1,22 +1,22 @@
 package reservation_service
 
 import (
-	_ "github.com/marwuint/charge/db"
-	"github.com/marwuint/charge/model"
+	_ "github.com/marwuint/charge/internal/db"
+	"github.com/marwuint/charge/internal/models"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
 
 func TestReservation_Add(t *testing.T) {
 	assert := assert.New(t)
-	id, _ := model.CreateUser(map[string]interface{}{
+	id, _ := models.CreateUser(map[string]interface{}{
 		"name": "reservation_add",
 	})
-	model.CreateCharger(map[string]interface{}{
+	models.CreateCharger(map[string]interface{}{
 		"id":         "res_add_ch",
-		"connectors": []model.Connector{},
+		"connectors": []models.Connector{},
 	})
-	_, connectorId, _ := model.AddConnector("res_add_ch")
+	_, connectorId, _ := models.AddConnector("res_add_ch")
 	newReservation := Reservation{
 		UserId:      id,
 		ChargerId:   "res_add_ch",
@@ -31,14 +31,14 @@ func TestReservation_Add(t *testing.T) {
 
 func TestReservation_GetAll(t *testing.T) {
 	assert := assert.New(t)
-	id, _ := model.CreateUser(map[string]interface{}{
+	id, _ := models.CreateUser(map[string]interface{}{
 		"name": "reservation_get_all",
 	})
-	model.CreateCharger(map[string]interface{}{
+	models.CreateCharger(map[string]interface{}{
 		"id":         "res_get_all_ch",
-		"connectors": []model.Connector{},
+		"connectors": []models.Connector{},
 	})
-	_, connectorId, _ := model.AddConnector("res_get_all_ch")
+	_, connectorId, _ := models.AddConnector("res_get_all_ch")
 	Reservation{
 		UserId:      id,
 		ChargerId:   "res_get_all_ch",

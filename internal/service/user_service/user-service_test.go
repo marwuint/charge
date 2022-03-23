@@ -1,7 +1,7 @@
 package user_service
 
 import (
-	_ "github.com/marwuint/charge/db"
+	_ "github.com/marwuint/charge/internal/db"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
