@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/marwuint/charge/internal/db"
+	_ "github.com/davecgh/go-spew/spew"
 	"github.com/marwuint/charge/internal/route"
 	"github.com/marwuint/charge/pkg/logger"
 	"github.com/rs/zerolog/log"
@@ -12,7 +12,6 @@ import (
 
 func init() {
 	logger.Setup()
-	db.InitDB()
 }
 
 func main() {

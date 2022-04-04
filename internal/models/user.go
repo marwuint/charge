@@ -8,8 +8,9 @@ import (
 )
 
 type User struct {
-	mgm.DefaultModel `bson:",inline"`
-	Name             string `json:"name" bson:"name, unique"`
+	mgm.Model `bson:",omitempty"`
+	Id        string `json:"id" bson:"_id" dynamo:"Id,hash" index:"USER_ID,hash"`
+	Name      string `json:"name" bson:"name, unique" dynamo:"Name,string"`
 }
 
 func GetUserById(id string) (*User, error) {

@@ -10,8 +10,8 @@ networks:
 services:
   app:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: ./build/Dockerfile
       target: runner
     env_file:
       - .env

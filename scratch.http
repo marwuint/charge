@@ -3,27 +3,25 @@ POST localhost:8080/api/v1/user/
 Content-Type: application/json
 
 {
-  "name": "someone"
+  "name": "gentoo"
 }
 ### Retrieve all users
 GET localhost:8080/api/v1/user
 
-
 ### Retrieve a user
-GET localhost:8080/api/v1/user/6224e8193da17402485f6b73
+GET localhost:8080/api/v1/user/dcaa4eb3-5bdf-4b3a-a084-8b138230505c
 Accept: application/json
 
 ### Rename
-PUT localhost:8080/api/v1/user/6224e8193da17402485f6b73
+PUT localhost:8080/api/v1/user/92006f59-7fd9-455a-bf90-64780462996d
 Content-Type: application/json
 
 {
-  "name": "wg"
+  "name": "arch"
 }
 
-
 ### Delete a user
-DELETE localhost:8080/api/v1/user/6224e8193da17402485f6b73
+DELETE localhost:8080/api/v1/user/50accfd8-bbfa-434c-9721-7792ffe7fb4b
 
 //------------------------------------------------------------------------------//
 ### Add a charger
@@ -31,23 +29,23 @@ POST localhost:8080/api/v1/charger/
 Content-Type: application/json
 
 {
-  "id": "sdgfh8-9g3"
+  "id": "teslaxd"
 }
 
 ### add a connector
-POST localhost:8080/api/v1/charger/dasgi7f3q89/
+POST localhost:8080/api/v1/charger/kekwasaa/
 
 ### get chargers
-GET localhost:8080/api/v1/charger
+GET localhost:8080/api/v1/charger/
 
 ### get charger
-GET localhost:8080/api/v1/charger/sdgfh8-9g3
+GET localhost:8080/api/v1/charger/kekwasaa
 
 ### get invalid charger
 GET localhost:8080/api/v1/charger/bivqwgiussd90q
 
 ### get connector
-GET localhost:8080/api/v1/charger/952/3
+GET localhost:8080/api/v1/charger/teslaxd/3
 
 ### get invalid connector
 GET localhost:8080/api/v1/charger/14145/999
@@ -56,10 +54,10 @@ GET localhost:8080/api/v1/charger/14145/999
 GET localhost:8080/api/v1/charger/bivqwgiussd90q/999
 
 ### delete charger
-DELETE localhost:8080/api/v1/charger/sdgfh8-9g3
+DELETE localhost:8080/api/v1/charger/kekw
 
 ### delete connector
-DELETE localhost:8080/api/v1/charger/14145/3
+DELETE localhost:8080/api/v1/charger/asdfasdh3/1
 
 ### get all reservations
 GET localhost:8080/api/v1/reservation
@@ -69,13 +67,13 @@ POST localhost:8080/api/v1/reservation/
 Content-Type: application/json
 
 {
- "user_id": "6224e80e3da17402485f6b71",
- "charger_id": "dasgi7f3q89",
- "connector_id": 3
+ "user_id": "b41e7b60-939e-4e7f-beab-4c9e83881bed",
+ "charger_id": "kekwasaa",
+ "connector_id": 1
 }
 
 ### cancel reservation
-DELETE localhost:8080/api/v1/reservation/6224eaffe21bd863047ba2bc
+DELETE localhost:8080/api/v1/reservation/3ad93d7f-1c78-49cc-8db0-16f7287b6934
 
 <> 2022-03-06T181049.200.json
 

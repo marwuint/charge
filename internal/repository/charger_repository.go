@@ -2,6 +2,7 @@ package repository
 
 import (
 	"errors"
+	_ "github.com/aws/aws-sdk-go/aws/session"
 	"github.com/kamva/mgm/v3"
 	"github.com/marwuint/charge/internal/models"
 	"go.mongodb.org/mongo-driver/bson"
@@ -11,7 +12,7 @@ type ChargerRepository interface {
 	GetConnector(string, int) (*models.Connector, error)
 	GetCharger(string) (*models.Charger, error)
 	GetChargers() ([]*models.Charger, error)
-	CreateCharger(charger models.Charger) (string, error)
+	CreateCharger(charger *models.Charger) (string, error)
 	AddConnector(string) (*models.Charger, int, error)
 	UpdateConnector(string, int, bool) (*models.Charger, error)
 	DeleteCharger(string) error
@@ -119,9 +120,9 @@ func (c chargerRepository) DeleteConnector(chargerId string, connectorId int) er
 	return err
 }
 
-func (c chargerRepository) CreateCharger(charger models.Charger) (string, error) {
+func (c chargerRepository) CreateCharger(charger *models.Charger) (string, error) {
 	if len(charger.Id) > 20 {
-		return "", errors.New("Id must be less than 20 characters")
+		return "", errors.New("id must be less than 20 characters")
 	}
 
 	if charger.Connectors == nil {

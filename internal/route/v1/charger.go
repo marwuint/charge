@@ -73,7 +73,7 @@ func (c chargerController) AddCharger(g *gin.Context) {
 		g.JSON(400, gin.H{"message": err.Error()})
 		return
 	}
-	_, err = c.chargerService.Add(charger)
+	_, err = c.chargerService.Add(&charger)
 	switch {
 	case err == nil:
 		g.JSON(201, charger)

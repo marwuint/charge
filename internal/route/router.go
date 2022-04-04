@@ -2,6 +2,7 @@ package route
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/marwuint/charge/internal/db"
 	"github.com/marwuint/charge/internal/repository"
 	v12 "github.com/marwuint/charge/internal/route/v1"
 	"github.com/marwuint/charge/internal/service/charger_service"
@@ -14,6 +15,8 @@ import (
 var router *gin.Engine
 
 func init() {
+	db.InitDB()
+
 	router = gin.New()
 	router.Use(logger.Middleware(), gin.Recovery())
 	router.GET("/", func(c *gin.Context) {
@@ -22,9 +25,9 @@ func init() {
 		})
 	})
 
-	userRepository := repository.NewUserRepository()
-	chargerRepository := repository.NewChargerRepository()
-	reservationRepository := repository.NewReservationRepository()
+	userRepository := repository.NewDynamoUserRepository(db.DB)
+	chargerRepository := repository.NewDynamoChargerRepository(db.DB)
+	reservationRepository := repository.NewDynamoReservationRepository(db.DB)
 
 	userService := user_service.NewUserService(userRepository)
 	chargerService := charger_service.NewChargerService(chargerRepository)

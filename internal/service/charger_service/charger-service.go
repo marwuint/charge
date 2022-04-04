@@ -9,7 +9,7 @@ import (
 )
 
 type ChargerService interface {
-	Add(models.Charger) (string, error)
+	Add(*models.Charger) (string, error)
 	AddConnector(string) (*models.Charger, int, error)
 	Get(string) (*models.Charger, error)
 	GetAll() ([]*models.Charger, error)
@@ -30,7 +30,7 @@ func NewChargerService(chargerRepo repository.ChargerRepository) ChargerService 
 	}
 }
 
-func (c chargerService) Add(charger models.Charger) (string, error) {
+func (c chargerService) Add(charger *models.Charger) (string, error) {
 	c.log.Info().Msg("Adding charger")
 	return c.chargerRepo.CreateCharger(charger)
 }

@@ -7,10 +7,9 @@ import (
 )
 
 type Charger struct {
-	mgm.Model      `bson:",omitempty"`
-	mgm.DateFields `bson:",inline"`
-	Id             string      `json:"id" binding:"required,max=20" bson:"_id"`
-	Connectors     []Connector `json:"connectors" bson:"connectors"`
+	mgm.Model  `bson:",omitempty"`
+	Id         string      `json:"id" binding:"required,max=20" bson:"_id" dynamo:"Id,hash" index:"CHARGER_ID,hash"`
+	Connectors []Connector `json:"connectors" bson:"connectors" dynamo:",set"`
 }
 
 type Connector struct {
@@ -49,7 +48,7 @@ func AddConnector(chargerId string) (*Charger, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	var connectorID int = 1
+	var connectorID = 1
 	if len(charger.Connectors) > 0 {
 		connectorID = charger.Connectors[len(charger.Connectors)-1].Id + 1
 	}

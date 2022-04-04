@@ -18,9 +18,9 @@ WORKDIR /app
 
 FROM base as builder
 
-COPY --chown=glc:glc ./ /app
+COPY --chown=glc:glc ../ /app
 
-RUN CGO_ENABLED=0 go build -mod=vendor -ldflags '-extldflags "-static"' -o /app/server *.go
+RUN CGO_ENABLED=0 go build -v ./cmd/server  -mod=vendor -ldflags '-extldflags "-static"' -o /app/server *.go
 
 
 FROM base as runner

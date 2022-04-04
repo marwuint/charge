@@ -2,6 +2,10 @@ package db
 
 import (
 	"fmt"
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/credentials"
+	"github.com/aws/aws-sdk-go/aws/session"
+	"github.com/guregu/dynamo"
 	"github.com/joho/godotenv"
 	"github.com/kamva/mgm/v3"
 	"github.com/rs/zerolog/log"
@@ -24,9 +28,31 @@ func loadEnv() {
 	}
 }
 
+var DB *dynamo.DB
+
 func InitDB() {
-	// connect to mongo
 	loadEnv()
+	switch os.Getenv("DB_TYPE") {
+	case "dynamo":
+		DB = connectToDynamo()
+	case "mongodb":
+		connectToMongo()
+	}
+}
+
+func connectToDynamo() *dynamo.DB {
+	sess := session.Must(session.NewSession())
+	db := dynamo.New(sess, &aws.Config{
+		Region:      aws.String(os.Getenv("AWS_REGION")),
+		Endpoint:    aws.String(os.Getenv("AWS_ENDPOINT")),
+		Credentials: credentials.NewStaticCredentials(os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), ""),
+	})
+
+	log.Info().Msgf("Connected to DynamoDB: %s", os.Getenv("AWS_ENDPOINT"))
+	return db
+}
+
+func connectToMongo() {
 	err := mgm.SetDefaultConfig(
 		nil,
 		os.Getenv("DB_NAME"),
@@ -37,7 +63,6 @@ func InitDB() {
 
 	if err != nil {
 		log.Fatal().Err(err).Msg("Error connecting to mongo")
-		panic(err)
 	}
 }
 
